@@ -1,0 +1,334 @@
+import React, { useState, useEffect } from "react";
+import { ArrowRight, Leaf, Award, Truck, Heart, Star, ChevronLeft, ChevronRight } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import About from "./About";
+import Contact from "./Contact";
+import Products from "./Products";
+import { allProductsData } from "../../data/products";
+
+export default function Home() {
+  const [currentSlide, setCurrentSlide] = useState(0);
+
+  // Product data for carousel (today's special) - map from allProductsData
+  const allProducts = allProductsData.map(product => ({
+    productName: product.productName,
+    packName: product.packs[0]?.packName || "Meal Pack",
+    weight: product.packs[0]?.weight || "100g",
+    protein: product.packs[0]?.protein || "8g",
+    availableDays: product.availableDays,
+    time: product.time,
+    price: product.packs[0]?.singleOrder || 50,
+    image: product.image
+  }));
+
+  // Get today's special products based on current day
+  const getTodaysSpecial = () => {
+    const today = new Date().toLocaleDateString('en-US', { weekday: 'long' });
+    const currentHour = new Date().getHours();
+    
+    // Determine if it's morning or evening
+    const isMorning = currentHour >= 7 && currentHour < 9;
+    const isEvening = currentHour >= 16 && currentHour < 18;
+    
+    let availableProducts = allProducts.filter(product => {
+      const isAvailableToday = product.availableDays.includes(today);
+      
+      // Check time slot
+      if (isMorning) {
+        return isAvailableToday && product.time.includes("Morning");
+      } else if (isEvening) {
+        return isAvailableToday && product.time.includes("Evening");
+      } else {
+        // Default to evening products if not in time slot
+        return isAvailableToday && product.time.includes("Evening");
+      }
+    });
+
+    // If no products match time, show any available today
+    if (availableProducts.length === 0) {
+      availableProducts = allProducts.filter(product => 
+        product.availableDays.includes(today)
+      );
+    }
+
+    return availableProducts.slice(0, 4);
+  };
+
+  const todaysSpecial = getTodaysSpecial();
+  
+  // Create carousel images from today's special
+  const carouselImages = todaysSpecial.length > 0 
+    ? todaysSpecial.map(product => ({
+        src: product.image,
+        title: product.productName,
+        subtitle: `${product.packName} • ${product.weight} • ${product.protein} Protein`,
+        product: product
+      }))
+    : [
+        {
+          src: "/assets/finalppt-2.png",
+          title: "Fresh & Healthy",
+          subtitle: "100% Organic Products"
+        },
+        {
+          src: "/assets/finalppt-3.png",
+          title: "Nutritious Meals",
+          subtitle: "Premium Quality Food"
+        },
+        {
+          src: "/assets/finalppt-4.png",
+          title: "Daily Fresh",
+          subtitle: "Delivered with Care"
+        }
+      ];
+
+  // Auto-slide functionality
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % carouselImages.length);
+    }, 4000); // Change slide every 4 seconds
+
+    return () => clearInterval(interval);
+  }, [carouselImages.length]);
+
+  const nextSlide = () => {
+    setCurrentSlide((prev) => (prev + 1) % carouselImages.length);
+  };
+
+  const prevSlide = () => {
+    setCurrentSlide((prev) => (prev - 1 + carouselImages.length) % carouselImages.length);
+  };
+
+  return (
+    <div>
+      {/* Home Section with Carousel */}
+      <section
+        id="home"
+        className="min-h-screen bg-white relative pt-4 px-4 sm:px-6 md:px-16 flex flex-col items-center justify-center"
+      >
+        {/* Hero Content */}
+        <div className="w-full max-w-7xl mx-auto mb-8 md:mb-12">
+          <div className="text-center mb-6 md:mb-8">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+            >
+              <span className="inline-flex items-center gap-2 px-4 py-2 bg-amber-50 rounded-full border border-amber-100 text-sm md:text-base font-semibold text-amber-600 mb-6">
+                <Leaf size={16} className="text-amber-600" />
+                Fresh from Nature
+              </span>
+            </motion.div>
+            
+            <motion.h1 
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.8, delay: 0.2 }}
+              className="relative mb-6"
+            >
+              <div className="relative inline-block">
+                {/* Glow Effect Behind Text */}
+                <div className="absolute inset-0 bg-gradient-to-r from-emerald-400 via-green-400 to-teal-400 blur-3xl opacity-30 -z-10 rounded-full"></div>
+                
+                {/* Main Text */}
+                <span className="relative text-5xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl font-black ubuntu leading-tight block">
+                  <span className="bg-gradient-to-r from-emerald-600 via-green-500 to-emerald-600 bg-clip-text text-transparent">
+                    AG's
+                  </span>
+                  <br />
+                  <span className="bg-gradient-to-r from-green-600 via-emerald-500 to-teal-600 bg-clip-text text-transparent">
+                    Healthy Food
+                  </span>
+                </span>
+                
+                {/* Decorative Underline */}
+                <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-32 sm:w-40 md:w-48 h-1 bg-gradient-to-r from-transparent via-emerald-500 to-transparent rounded-full"></div>
+              </div>
+            </motion.h1>
+            
+            <motion.p 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.4 }}
+              className="text-base sm:text-lg md:text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed"
+            >
+              Discover our range of organic, fresh, and nutritious meals delivered daily to your doorstep.
+            </motion.p>
+          </div>
+
+          {/* Carousel Container with Green Glow */}
+          <div className="relative w-full mb-8 md:mb-12">
+            {/* Green Glow Shadow */}
+            <div className="absolute -inset-2 bg-gradient-to-r from-emerald-400 via-green-500 to-teal-400 rounded-[2rem] blur-2xl opacity-40 animate-pulse"></div>
+            
+            {/* Carousel */}
+            <motion.div
+              className="relative w-full h-[280px] sm:h-[400px] md:h-[500px] rounded-[2rem] overflow-hidden border-2 border-emerald-100/50 shadow-[0_20px_50px_-15px_rgba(16,185,129,0.5)]"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+            >
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={currentSlide}
+                  initial={{ opacity: 0, x: 100 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -100 }}
+                  transition={{ duration: 0.5 }}
+                  className="absolute inset-0"
+                >
+                  <div className="relative h-full">
+                    <img
+                      src={carouselImages[currentSlide].src}
+                      alt={carouselImages[currentSlide].title}
+                      className="w-full h-full object-cover"
+                    />
+                    {/* Overlay Gradient */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
+                    
+                    {/* Today's Special Badge */}
+                    <div className="absolute top-6 left-6 bg-gradient-to-r from-emerald-500 to-teal-500 text-white px-4 py-1.5 rounded-full shadow-xl flex items-center gap-1.5 backdrop-blur-sm border border-white/20">
+                      <Star size={12} className="fill-white" />
+                      <span className="text-xs font-bold">Today's Special</span>
+                    </div>
+
+                    {/* Content Overlay */}
+                    <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
+                      <h3 className="text-xl font-black mb-1">{carouselImages[currentSlide].title}</h3>
+                      <p className="text-sm font-medium opacity-90 mb-2">{carouselImages[currentSlide].subtitle}</p>
+                      {carouselImages[currentSlide].product && (
+                        <p className="text-xs font-semibold opacity-80 bg-white/10 backdrop-blur-sm px-2 py-1 rounded-lg inline-block">
+                          {carouselImages[currentSlide].product.time}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+
+              {/* Navigation Buttons */}
+              <button
+                onClick={prevSlide}
+                className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/90 backdrop-blur-sm rounded-full p-2 shadow-lg hover:bg-white transition-all active:scale-95 z-10"
+                aria-label="Previous slide"
+              >
+                <ChevronLeft size={20} className="text-gray-800" />
+              </button>
+              <button
+                onClick={nextSlide}
+                className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/90 backdrop-blur-sm rounded-full p-2 shadow-lg hover:bg-white transition-all active:scale-95 z-10"
+                aria-label="Next slide"
+              >
+                <ChevronRight size={20} className="text-gray-800" />
+              </button>
+
+              {/* Dots Indicator */}
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-10">
+                {carouselImages.map((_, index) => (
+                  <button
+                    key={index}
+                    onClick={() => setCurrentSlide(index)}
+                    className={`w-2 h-2 rounded-full transition-all ${
+                      index === currentSlide
+                        ? "bg-white w-8"
+                        : "bg-white/50 hover:bg-white/75"
+                    }`}
+                    aria-label={`Go to slide ${index + 1}`}
+                  />
+                ))}
+              </div>
+            </motion.div>
+          </div>
+
+          {/* Feature Cards */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-8 md:mb-12">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+              className="bg-white/80 backdrop-blur-sm rounded-2xl p-4 shadow-lg border border-gray-100 text-center"
+            >
+              <div className="bg-emerald-50 rounded-xl p-3 inline-block mb-2">
+                <Leaf size={24} className="text-emerald-600" />
+              </div>
+              <h3 className="font-bold text-gray-900 text-sm">100% Organic</h3>
+            </motion.div>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="bg-white/80 backdrop-blur-sm rounded-2xl p-4 shadow-lg border border-gray-100 text-center"
+            >
+              <div className="bg-amber-50 rounded-xl p-3 inline-block mb-2">
+                <Truck size={24} className="text-amber-600" />
+              </div>
+              <h3 className="font-bold text-gray-900 text-sm">Daily Delivery</h3>
+            </motion.div>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="bg-white/80 backdrop-blur-sm rounded-2xl p-4 shadow-lg border border-gray-100 text-center"
+            >
+              <div className="bg-teal-50 rounded-xl p-3 inline-block mb-2">
+                <Award size={24} className="text-teal-600" />
+              </div>
+              <h3 className="font-bold text-gray-900 text-sm">Premium Quality</h3>
+            </motion.div>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+              className="bg-white/80 backdrop-blur-sm rounded-2xl p-4 shadow-lg border border-gray-100 text-center"
+            >
+              <div className="bg-rose-50 rounded-xl p-3 inline-block mb-2">
+                <Heart size={24} className="text-rose-600" />
+              </div>
+              <h3 className="font-bold text-gray-900 text-sm">Made with Love</h3>
+            </motion.div>
+          </div>
+
+          {/* CTA Buttons */}
+          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+            <button
+              onClick={() => {
+                setTimeout(() => {
+                  document.getElementById("products")?.scrollIntoView({ behavior: "smooth" });
+                }, 100);
+              }}
+              className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-8 py-4 rounded-2xl font-bold text-base md:text-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 flex items-center gap-3"
+            >
+              <span>Order Now</span>
+              <ArrowRight size={20} />
+            </button>
+            <button
+              onClick={() => {
+                setTimeout(() => {
+                  document.getElementById("products")?.scrollIntoView({ behavior: "smooth" });
+                }, 100);
+              }}
+              className="bg-white text-emerald-600 border-2 border-emerald-600 px-8 py-4 rounded-2xl font-bold text-base md:text-lg shadow-md hover:shadow-lg transition-all duration-300 flex items-center gap-3"
+            >
+              <span>Explore Products</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Full Products Section */}
+      <section id="products">
+        <Products />
+      </section>
+
+      {/* About Section */}
+      <section id="about">
+        <About />
+      </section>
+
+      {/* Contact Section */}
+      <section id="contact">
+        <Contact />
+      </section>
+    </div>
+  );
+}
